@@ -10,6 +10,7 @@ import {
   getFormatMeta,
 } from './formats.js';
 import { convertImageFile, convertVideoFile } from './converter.js';
+import { initAuthGate } from './authGate.js';
 
 const state = {
   items: [],
@@ -659,4 +660,4 @@ function init() {
   });
 }
 
-init();
+initAuthGate(() => init());
