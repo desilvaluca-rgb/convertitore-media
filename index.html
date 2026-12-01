@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Convertitore — Conversione Video e Foto in Locale</title>
+  <meta name="description" content="Converti foto e video in MP4, WebM, MOV, GIF, MP3, WebP, PNG, JPEG, AVIF, TIFF e altri formati direttamente nel browser. Nessun upload, 100% privato." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="13" height="16" rx="2.5"></rect>
+            <path d="M15 9.5l5-3v11l-5-3"></path>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">Studio Convertitore</span>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="privacy-note" title="I file non lasciano mai il tuo dispositivo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          100% locale nel browser
+        </span>
+        <span id="engine-status" class="engine-status">Pronto</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="hero">
+        <h1>Converti foto e video senza caricarli online.</h1>
+        <p class="hero-subtitle">
+          Trascina immagini o clip video qui sotto, scegli il formato di uscita e scarica subito i file convertiti.
+          Le immagini usano l'accelerazione nativa del browser; i video girano in locale con FFmpeg WebAssembly.
+        </p>
+      </section>
+
+      <section class="dropzone-section" aria-label="Caricamento file">
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-describedby="dropzone-hint">
+          <input id="file-input" type="file" multiple accept="image/*,video/*,.mkv,.avi,.mov,.flv,.wmv,.tiff,.tif,.bmp,.ico,.heic,.heif" hidden />
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <p class="dropzone-title">Trascina qui i tuoi file oppure <span class="dropzone-link">sfoglia dal dispositivo</span></p>
+          <p id="dropzone-hint" class="dropzone-hint">
+            Foto: JPG, PNG, WebP, AVIF, BMP, TIFF, GIF, SVG, ICO &nbsp;·&nbsp; Video: MP4, WebM, MOV, MKV, AVI, M4V
+          </p>
+        </div>
+      </section>
+
+      <section id="workspace" class="workspace hidden" aria-label="Area di conversione">
+        <div class="controls-bar">
+          <div class="controls-group">
+            <div class="control-field" id="default-image-format-wrap">
+              <label for="default-image-format">Foto →</label>
+              <select id="default-image-format" class="select-input"></select>
+            </div>
+            <div class="control-field" id="default-video-format-wrap">
+              <label for="default-video-format">Video →</label>
+              <select id="default-video-format" class="select-input"></select>
+            </div>
+            <button id="toggle-settings-btn" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="settings-panel">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+              Opzioni avanzate
+            </button>
+          </div>
+
+          <div class="actions-group">
+            <button id="add-more-btn" type="button" class="btn btn-secondary">+ Aggiungi file</button>
+            <button id="clear-all-btn" type="button" class="btn btn-ghost">Svuota</button>
+            <button id="download-zip-btn" type="button" class="btn btn-success hidden">Scarica tutto (.zip)</button>
+            <button id="convert-all-btn" type="button" class="btn btn-primary">Converti tutto</button>
+          </div>
+        </div>
+
+        <div id="settings-panel" class="settings-panel hidden">
+          <div class="settings-column">
+            <h2>Impostazioni Foto</h2>
+            <div class="setting-row">
+              <label for="image-quality">Qualità compressione <span id="image-quality-value" class="mono">88%</span></label>
+              <input id="image-quality" type="range" min="15" max="100" step="1" value="88" />
+            </div>
+            <div class="setting-row">
+              <label for="image-max-dim">Ridimensiona lato lungo</label>
+              <select id="image-max-dim" class="select-input">
+                <option value="0" selected>Originale (nessun ridimensionamento)</option>
+                <option value="2560">Max 2560 px (2K)</option>
+                <option value="1920">Max 1920 px (Full HD)</option>
+                <option value="1280">Max 1280 px (Web)</option>
+                <option value="800">Max 800 px (Anteprima)</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="image-rotation">Rotazione</label>
+              <select id="image-rotation" class="select-input">
+                <option value="0" selected>0° (Originale)</option>
+                <option value="90">90° in senso orario</option>
+                <option value="180">180°</option>
+                <option value="270">270° (90° antiorario)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-column">
+            <h2>Impostazioni Video</h2>
+            <div class="setting-row">
+              <label for="video-quality">Qualità codifica</label>
+              <select id="video-quality" class="select-input">
+                <option value="high">Alta (file più grande)</option>
+                <option value="balanced" selected>Bilanciata (consigliata)</option>
+                <option value="light">Leggera (massima compressione)</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="video-max-height">Risoluzione massima</label>
+              <select id="video-max-height" class="select-input">
+                <option value="0" selected>Originale</option>
+                <option value="1080">1080p (Full HD)</option>
+                <option value="720">720p (HD)</option>
+                <option value="480">480p (Leggero)</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="video-fps">Fotogrammi al secondo (FPS)</label>
+              <select id="video-fps" class="select-input">
+                <option value="0" selected>Originali</option>
+                <option value="30">30 fps</option>
+                <option value="24">24 fps</option>
+                <option value="15">15 fps (ideale per GIF)</option>
+              </select>
+            </div>
+            <div class="setting-row checkbox-row">
+              <input id="video-strip-audio" type="checkbox" />
+              <label for="video-strip-audio">Rimuovi traccia audio (video muto)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="queue-header">
+          <span id="queue-summary" class="queue-summary">0 file in coda</span>
+          <span id="savings-summary" class="savings-summary mono"></span>
+        </div>
+
+        <ul id="file-queue" class="file-queue" aria-live="polite"></ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Elaborazione interamente sul dispositivo tramite Canvas API e FFmpeg WebAssembly. Nessun dato viene inviato a server esterni.</p>
+    </footer>
+  </div>
+
+  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">
+    <div class="preview-header">
+      <div>
+        <h3 id="preview-title" class="preview-title">Anteprima</h3>
+        <p id="preview-meta" class="preview-meta mono"></p>
+      </div>
+      <button id="preview-close-btn" type="button" class="icon-btn" aria-label="Chiudi anteprima">✕</button>
+    </div>
+    <div id="preview-body" class="preview-body"></div>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
